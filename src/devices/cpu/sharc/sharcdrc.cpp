@@ -4375,7 +4375,6 @@ void adsp21062_device::generate_compute(drcuml_block &block, compiler_state &com
 					case 0x09:      // Rn = (Rx + Ry) / 2
 					case 0x92:      // Fn = ABS(Fx - Fy)
 					case 0xdd:      // Rn = TRUNC Fx BY Ry
-					case 0xe0:      // Fn = Fx COPYSIGN Fy
 					case 0x30:      // Rn = ABS Rx
 					case 0xa5:      // Fn = RND Fx
 					case 0xad:      // Rn = MANT Fx
@@ -4964,6 +4963,62 @@ void adsp21062_device::generate_compute(drcuml_block &block, compiler_state &com
 						if (AS_CALC_REQUIRED) UML_MOV(block, ASTAT_AS, 0);
 						if (AI_CALC_REQUIRED) UML_MOV(block, ASTAT_AI, 0);
 						UML_MOV(block, REG(rn), I0);
+
+						UML_LABEL(block, end);
+						return;
+					}
+
+					case 0xe0:      // Fn = COPYSIGN(Fx, Fy)
+					{
+						uml::code_label const check_fy = compiler.labelnum++;
+						uml::code_label const valid = compiler.labelnum++;
+						uml::code_label const denormal = compiler.labelnum++;
+						uml::code_label const invalid = compiler.labelnum++;
+						uml::code_label const end = compiler.labelnum++;
+
+						if (AV_CALC_REQUIRED) UML_MOV(block, ASTAT_AV, 0);
+						if (AC_CALC_REQUIRED) UML_MOV(block, ASTAT_AC, 0);
+						if (AS_CALC_REQUIRED) UML_MOV(block, ASTAT_AS, 0);
+						if (AI_CALC_REQUIRED) UML_MOV(block, ASTAT_AI, 0);
+						if (AF_CALC_REQUIRED) UML_MOV(block, ASTAT_AF, 1);
+
+						UML_MOV(block, I0, REG(rx));
+						UML_MOV(block, I1, REG(ry));
+						UML_AND(block, I2, I0, FLOAT_EXPONENT_MASK);
+						UML_CMP(block, I2, FLOAT_EXPONENT_MASK);
+						UML_JMPc(block, COND_NE, check_fy);
+						UML_TEST(block, I0, FLOAT_MANTISSA_MASK);
+						UML_JMPc(block, COND_NZ, invalid);
+
+						UML_LABEL(block, check_fy);
+						UML_AND(block, I2, I1, FLOAT_EXPONENT_MASK);
+						UML_CMP(block, I2, FLOAT_EXPONENT_MASK);
+						UML_JMPc(block, COND_NE, valid);
+						UML_TEST(block, I1, FLOAT_MANTISSA_MASK);
+						UML_JMPc(block, COND_NZ, invalid);
+
+						UML_LABEL(block, valid);
+						UML_AND(block, I2, I1, FLOAT_SIGN_MASK);
+						UML_AND(block, I0, I0, ~FLOAT_SIGN_MASK);
+						UML_TEST(block, I0, FLOAT_EXPONENT_MASK);
+						UML_JMPc(block, COND_Z, denormal);
+						UML_OR(block, REG(rn), I0, I2);
+						if (AZ_CALC_REQUIRED) UML_MOV(block, ASTAT_AZ, 0);
+						if (AN_CALC_REQUIRED) UML_BFXU(block, ASTAT_AN, I2, FLOAT_SIGN_SHIFT, 1);
+						UML_JMP(block, end);
+
+						UML_LABEL(block, denormal);
+						UML_MOV(block, REG(rn), I2);
+						if (AZ_CALC_REQUIRED) UML_MOV(block, ASTAT_AZ, 1);
+						if (AN_CALC_REQUIRED) UML_BFXU(block, ASTAT_AN, I2, FLOAT_SIGN_SHIFT, 1);
+						UML_JMP(block, end);
+
+						UML_LABEL(block, invalid);
+						UML_MOV(block, REG(rn), FLOAT_CANONICAL_NAN);
+						if (AZ_CALC_REQUIRED) UML_MOV(block, ASTAT_AZ, 0);
+						if (AN_CALC_REQUIRED) UML_MOV(block, ASTAT_AN, 0);
+						if (AI_CALC_REQUIRED) UML_MOV(block, ASTAT_AI, 1);
+						UML_OR(block, STKY, STKY, AIS);
 
 						UML_LABEL(block, end);
 						return;

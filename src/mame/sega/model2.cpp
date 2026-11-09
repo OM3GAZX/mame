@@ -2414,6 +2414,17 @@ static INPUT_PORTS_START( powsled )
 	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(2)
 INPUT_PORTS_END
 
+// Experimental operator controls for the undumped Main unit.
+static INPUT_PORTS_START( powsledm )
+	PORT_INCLUDE(powsled)
+
+	PORT_MODIFY("IN1")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Main: Command 1") PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Main: Open Entry (Command 2)") PORT_PLAYER(1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Main: Start Race (Command 5)") PORT_PLAYER(2)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Main: Prepare Race (Command 4)") PORT_PLAYER(2)
+INPUT_PORTS_END
+
 
 /***********************************
  *
@@ -7579,6 +7590,18 @@ void model2_state::init_powsledm()
 	ROM[0x1571c] = 0x01; // Main mode
 	ROM[0x1584c] = 0x89; // set node ID 0x200 = main
 	ROM[0x1585d] = 0xfd; // inverted node ID
+
+	// Experimental operator controls: don't interpret the Main's buttons as
+	// a ride's entry, and map P2 Entry to the existing start-race command.
+	ROM[0x33288] = 0x89; // exclude node ID 0x200 from the entry prompt
+	ROM[0x33564] = 0x00; // mov 0,g3 (disable the local entry button mask)
+	ROM[0x33565] = 0x1e;
+	ROM[0x33566] = 0x98;
+	ROM[0x33567] = 0x5c;
+	ROM[0xbd504] = 0x05; // mov 5,g5
+	ROM[0xbd505] = 0x1e;
+	ROM[0xbd506] = 0xa8;
+	ROM[0xbd507] = 0x5c;
 }
 
 u16 model2_state::doa_prot_r()
@@ -7693,7 +7716,7 @@ GAME( 1996, doab,       doa,      model2b_0229, doa,       model2b_state, empty_
 GAME( 1996, sgt24h,     0,        indy500,      sgt24h,    model2b_state, init_sgt24h,   ROT0, "Jaleco", "Super GT 24h", MACHINE_NOT_WORKING )
 GAME( 1996, powsled,    0,        powsled,      powsled,   model2b_state, empty_init,    ROT0, "Sega",   "Power Sled (Slave, Revision A)", MACHINE_NOT_WORKING )
 GAME( 1996, powsledr,   powsled,  powsled,      powsled,   model2b_state, empty_init,    ROT0, "Sega",   "Power Sled (Relay, Revision A)", MACHINE_NOT_WORKING )
-GAME( 1996, powsledm,   powsled,  powsled,      powsled,   model2b_state, init_powsledm, ROT0, "Sega",   "Power Sled (Main, hack of Relay)", MACHINE_NOT_WORKING )
+GAME( 1996, powsledm,   powsled,  powsled,      powsledm,  model2b_state, init_powsledm, ROT0, "Sega",   "Power Sled (Main, hack of Relay)", MACHINE_NOT_WORKING )
 GAME( 1996, dynabb,     0,        dynabb,       dynabb,    model2b_state, empty_init,    ROT0, "Sega",   "Dynamite Baseball", MACHINE_NOT_WORKING )
 GAME( 1997, dynabb97,   0,        dynabb,       dynabb,    model2b_state, empty_init,    ROT0, "Sega",   "Dynamite Baseball 97 (Revision A)", MACHINE_NOT_WORKING )
 GAME( 1997, overrevb,   overrev,  indy500,      overrev,   model2b_state, empty_init,    ROT0, "Jaleco", "Over Rev (Model 2B, Revision B)", MACHINE_NOT_WORKING )
