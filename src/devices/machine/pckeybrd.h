@@ -90,6 +90,7 @@ public:
 	void write(uint8_t data);
 
 	void set_type(KEYBOARD_TYPE type, int default_set) { m_scan_code_set = default_set; m_type = type; }
+	void set_input_ports(ioport_constructor ports) { m_input_ports = ports; }
 
 protected:
 	virtual ioport_constructor device_input_ports() const override ATTR_COLD;
@@ -113,6 +114,7 @@ private:
 	static const extended_keyboard_code m_mf2_code[0x10][2];
 
 	output_finder<3> m_leds;
+	ioport_constructor m_input_ports = nullptr;
 	int m_scan_code_set;
 	int m_input_state;
 };

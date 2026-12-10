@@ -322,10 +322,11 @@ void pc_keyboard_device::device_start()
 
 	std::fill(std::begin(m_make), std::end(m_make), 0);
 
-	machine().natkeyboard().configure(
-		ioport_queue_chars_delegate(&pc_keyboard_device::queue_chars, this),
-		ioport_accept_char_delegate(&pc_keyboard_device::accept_char, this),
-		ioport_charqueue_empty_delegate(&pc_keyboard_device::charqueue_empty, this));
+	if (machine().natkeyboard().keyboard_count())
+		machine().natkeyboard().configure(
+			ioport_queue_chars_delegate(&pc_keyboard_device::queue_chars, this),
+			ioport_accept_char_delegate(&pc_keyboard_device::accept_char, this),
+			ioport_charqueue_empty_delegate(&pc_keyboard_device::charqueue_empty, this));
 
 	m_keyboard_timer = timer_alloc(FUNC(at_keyboard_device::poll_keys), this);
 }
@@ -1249,7 +1250,7 @@ ioport_constructor pc_keyboard_device::device_input_ports() const
 
 ioport_constructor at_keyboard_device::device_input_ports() const
 {
-	return INPUT_PORTS_NAME(at_keyboard);
+	return m_input_ports ? m_input_ports : INPUT_PORTS_NAME(at_keyboard);
 }
 
 /***************************************************************************

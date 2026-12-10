@@ -13,7 +13,7 @@
 -- Dynamic recompiler objects
 --------------------------------------------------
 
-DRC_CPUS = { "ADSP21062", "DSP16", "DSPP", "E1", "MB86235", "MIPS3", "POWERPC", "SH", "SWP30", "UNSP" }
+DRC_CPUS = { "ADSP21062", "DSP16", "DSPP", "E1", "M88000", "MB86235", "MIPS3", "POWERPC", "SH", "SWP30", "UNSP" }
 CPU_INCLUDE_DRC = false
 for i, v in ipairs(DRC_CPUS) do
 	if (CPUS[v]~=null) then
@@ -2837,15 +2837,15 @@ end
 --------------------------------------------------
 
 if CPUS["T6M53"] then
-    files {
-        MAME_DIR .. "src/devices/cpu/t6m53/t6m53.cpp",
-        MAME_DIR .. "src/devices/cpu/t6m53/t6m53.h",
-    }
+	files {
+		MAME_DIR .. "src/devices/cpu/t6m53/t6m53.cpp",
+		MAME_DIR .. "src/devices/cpu/t6m53/t6m53.h",
+	}
 end
 
 if opt_tool(CPUS, "T6M53") then
-    table.insert(disasm_files , MAME_DIR .. "src/devices/cpu/t6m53/t6m53_dasm.cpp")
-    table.insert(disasm_files , MAME_DIR .. "src/devices/cpu/t6m53/t6m53_dasm.h")
+	table.insert(disasm_files , MAME_DIR .. "src/devices/cpu/t6m53/t6m53_dasm.cpp")
+	table.insert(disasm_files , MAME_DIR .. "src/devices/cpu/t6m53/t6m53_dasm.h")
 end
 
 --------------------------------------------------
@@ -4071,12 +4071,18 @@ end
 --------------------------------------------------
 -- Motorola M88000
 --@src/devices/cpu/m88000/m88000.h,CPUS["M88000"] = true
+--@src/devices/cpu/m88000/m88110_device.h,CPUS["M88000"] = true
 --------------------------------------------------
 
 if CPUS["M88000"] then
 	files {
 		MAME_DIR .. "src/devices/cpu/m88000/m88000.cpp",
 		MAME_DIR .. "src/devices/cpu/m88000/m88000.h",
+		MAME_DIR .. "src/devices/cpu/m88000/m88110_core.cpp",
+		MAME_DIR .. "src/devices/cpu/m88000/m88110_core.h",
+		MAME_DIR .. "src/devices/cpu/m88000/m88110_device.cpp",
+		MAME_DIR .. "src/devices/cpu/m88000/m88110_device.h",
+		MAME_DIR .. "src/devices/cpu/m88000/m88110_ops.inc",
 	}
 end
 
